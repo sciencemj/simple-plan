@@ -1,0 +1,4 @@
+interface:
+  display_name: "Simple Plan"
+  short_description: "Plan one-goal projects around a visible main flow"
+  default_prompt: "Use $simple-plan to create a compact plan for this single-goal project."
