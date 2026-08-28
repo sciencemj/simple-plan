@@ -12,9 +12,11 @@ goal -> main flow -> file:function -> verification
 
 The skill produces one compact plan with a goal, observable completion
 conditions, a Mermaid flow diagram, implementation locations, the smallest
-useful project tree, and verification steps. It routes projects with multiple
-runtimes, distributed state, billing, tenancy, migrations, or several main
-flows to a fuller design process.
+useful project tree, and verification steps. Multiple local entrypoints can
+remain in one plan when they share one config, artifact, state, and execution
+lifecycle. Independent deployment or persistent state, separate ownership or
+compatibility, distributed coordination, billing, tenancy, and migrations route
+to a fuller design process.
 
 ## Example shape
 
@@ -60,6 +62,10 @@ Update the installed skill with:
 git -C ~/.agents/skills/simple-plan pull --ff-only
 ```
 
+Edits made inside `~/.agents/skills/simple-plan` are normally detected without
+reinstalling. Edits made in another clone or pushed to GitHub are not copied
+automatically; run the update command above.
+
 ## Install for Claude Code
 
 Install it as a personal skill:
@@ -82,6 +88,10 @@ Update the installed skill with:
 ```sh
 git -C ~/.claude/skills/simple-plan pull --ff-only
 ```
+
+The same rule applies here: `SKILL.md` edits in the installed directory are
+detected live, while changes from another clone require `git pull`. A symlinked
+installation reflects `SKILL.md` edits to its target immediately.
 
 ## Usage
 

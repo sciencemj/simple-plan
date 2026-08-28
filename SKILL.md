@@ -1,122 +1,148 @@
 ---
 name: simple-plan
-description: Use when planning a single-goal experiment, research prototype, utility, or small project whose design is becoming over-documented, over-architected, or fragmented across too many files.
+description: Use when planning or simplifying a single-goal experiment, prototype, utility, CLI, or small local application that is becoming over-documented, over-architected, or fragmented.
 ---
 
 # Simple Plan
 
 ## Purpose
 
-Create one compact artifact that lets a human trace:
+Maintain one compact artifact from approval through final verification:
 
 `goal -> main flow -> file:function -> verification`
 
-The main flow determines structure; current needs determine boundaries. This is
-the sole planning workflow for qualifying work, replacing separate spec and
-implementation-plan documents.
+This is the sole planning workflow for qualifying work. Do not add a design
+spec, dated implementation plan, or parallel planning artifact. After approval,
+implementation workflows may run, but they must follow this plan.
 
 ## Eligibility
 
 ```mermaid
 flowchart TD
-    A{"Multiple runtimes, distributed state, tenancy/billing, or migration?"}
-    B{"One goal and one primary runtime/path?"}
+    A{"One primary artifact lifecycle?"}
+    B{"Independent deployment/state, ownership/compatibility, coordination, tenancy/billing, or migration?"}
     C["Use simple-plan"]
     D["Split the goal or use full design"]
-    A -->|Yes| D
-    A -->|No| B
-    B -->|Yes| C
-    B -->|No| D
+    A -->|No| D
+    A -->|Yes| B
+    B -->|No| C
+    B -->|Yes| D
 ```
 
-Use for one experiment, data pipeline, automation, CLI, or small application.
-Independently deployable UI/API/worker runtimes, distributed state,
-multi-tenancy, billing, compatibility migrations, or several main flows route
-out. For out-of-scope work, return only why it does not fit and the smallest
-independent goal to plan next; wait for the user's choice.
+Judge the lifecycle, not the command count. Local CLI, notebook, or UI
+entrypoints remain one plan when they share config, artifact, state, and
+execution lifecycle. Route out for independent deployment or persistent state,
+separate ownership or compatibility, distributed coordination, tenancy,
+billing, or migration.
 
-## Method
+When routing out, return only the reason and smallest independent goal to plan
+next; wait for the user's choice.
 
-1. Apply the eligibility gate and inspect useful existing conventions.
-2. State one goal and observable completion conditions.
-3. Draw the input-to-output flow in Mermaid.
-4. Map each stage to `file:function` and one check.
-5. Show the smallest initial tree and request one approval.
+## Ambiguity Gate
 
-Return the plan in chat. Persist it only when requested, as root `PLAN.md`. Never
-add a second spec, dated design document, or another implementation plan.
+Before drafting, find any term whose meanings require materially different cost
+or structure. If one exists, ask exactly one narrow question and wait. Never
+choose the likely default. This gate overrides deadlines, prior architecture,
+and requests to avoid broad questions. For example, distinguish held-out
+loss/perplexity from a benchmark that executes untrusted code.
+
+## Simplification Gate
+
+For an existing project, inspect the tree, entrypoints, imports, config sources,
+and dependencies. Record these decisions inside `Project structure`:
+
+| Decision | Meaning |
+|---|---|
+| Keep | Behavior and files required by a current Main flow node |
+| Delete | Stages, files, dependencies, and concepts with no current consumer |
+| Add | Minimum new files required by the target flow |
+| Budget | Goal-specific limits for entrypoints, source files, config roots, and orchestration stages |
+
+Every kept file maps to one current Main flow node. Budget numbers are local to
+the plan, never global defaults.
 
 ## Plan Contract
 
-Use exactly these sections:
+Use exactly these seven top-level sections:
 
-1. `Goal` — what succeeds and why, in 1-2 sentences.
-2. `Done when` — 3-5 observable results.
-3. `Main flow` — Mermaid with 3-7 meaningful nodes.
-4. `Implementation` — 3-7 rows: `Step | Behavior | Location | Check`.
-5. `Project structure` — initial source-controlled files only; state the current
-   reason for each extra source file.
-6. `Verification` — setup, fast behavior tests, and one smoke run, each with its
-   expected result.
+1. `Goal` — success and purpose in 1-2 sentences.
+2. `Tech stack` — 3-7 rows: `Concern | Choice | Constraint`. Include only direct
+   technologies affecting flow, structure, runtime, or verification. State a
+   version only for compatibility; the lockfile is the dependency source of
+   truth. Exclude transitives, alternatives, future tools, and infrastructure
+   with no consumer. Technology never justifies a file or abstraction.
+3. `Done when` — 3-6 observable results. Preserve explicit constraints. For
+   simplification, include at least one absence condition.
+4. `Main flow` — Mermaid with 3-7 meaningful input-to-artifact nodes.
+5. `Implementation` — 3-7 rows: `Step | Behavior | Location | Check`, ordered by
+   Main flow and mapping each stage to `file:function`.
+6. `Project structure` — target source-controlled tree, then the
+   Keep/Delete/Add/Budget table for simplification. Justify every extra source
+   file by a current flow node.
+7. `Verification` — Behavior, Structure, and Runtime boundary checks with
+   commands and expected results. Structure is mandatory for simplification.
 
-Use one sentence per table cell. Put invalid-input, failed-expensive-work, or
-missing-output behavior in the affected row. If the plan cannot fit this contract
-honestly, split the goal or route out.
+Put invalid-input, failed-expensive-work, or missing-output behavior in its
+Implementation row. If the plan cannot fit honestly, split or route out. Ask
+for one approval. Persist only when requested, as root `PLAN.md`.
 
-## Structure Contract
+## Structure and Implementation Guard
 
-The primary orchestration module reads in main-flow order. Each substantial
-current domain gets at most one focused file, with its related classes and helpers
-kept together.
+The primary orchestration reads in Main flow order. Keep thin coordination and
+small domains in the primary file; give a substantial current domain at most
+one focused file. Keep related helpers together. Add a shared interface only
+after a second concrete implementation exists. Keep one behavior-focused test
+file when behavior and setup are shared.
 
-| Current evidence | Structure |
-|---|---|
-| Thin coordination or one small domain | Keep it in the primary module |
-| Substantial data, model, or external-I/O logic | One focused file for that domain |
-| Same behavior and test setup | One behavior-focused test file |
-| Independent runtime or external boundary | One focused source file |
-| Second concrete implementation | Introduce the smallest shared interface |
+After approval:
 
-Reproducibility, validation, checkpointing, and smoke runs are behaviors, not
-architectural layers.
+- follow Main flow and Implementation order;
+- add no unplanned source file or orchestration stage;
+- revise affected rows and obtain approval before exceeding Budget;
+- create no single-consumer abstraction, factory, registry, or `utils` module;
+- keep validation, checkpointing, reproducibility, and smoke checks as behavior
+  in current files, not architectural layers.
 
-## Example: ResNet Segmentation
+## Plan Delta
 
-For one dataset and one model using Hydra and Lightning:
+Update only affected rows in the same plan for a config-format change, stronger
+verification, or a same-lifecycle leaf consumer or local entrypoint that uses
+the existing artifact without changing existing flow stages, order, or
+boundaries. Record any Budget change and obtain approval. Never create another
+spec or plan. Replan fully only when the primary artifact, persistent state,
+deployment lifecycle, existing flow stages or order, or ownership/compatibility
+boundary changes.
 
-```text
-segmentation-experiment/
-|-- PLAN.md
-|-- pyproject.toml
-|-- data.py               # Pair validation, Dataset, transforms, DataModule
-|-- model.py              # ResNet segmentation network
-|-- train.py              # Hydra entrypoint, LightningModule, main flow
-|-- conf/
-|   `-- config.yaml       # The current experiment configuration
-`-- tests/
-    `-- test_pipeline.py  # Data, model, and CPU smoke behavior
-```
+## Verification and Conformance
 
-`image/mask pairs -> validate -> split -> train -> validate -> checkpoint + metrics`
+- **Behavior:** run fast unit or integration tests.
+- **Structure:** compare `rg --files` with the target tree; search for forbidden
+  concepts, stale dependencies, extra config roots, and unexpected artifacts.
+- **Runtime boundary:** smoke-test every CLI/config boundary. Run expensive
+  GPU/network work separately or label it unverified.
 
-These are three substantial current domains. Add subpackages, config groups, or
-shared interfaces only when a second concrete variant needs them.
+Before completion, compare the final tree with `Project structure`. Do not
+complete while an absence condition is unchecked, a Delete item remains
+referenced, an unplanned file or stage exists, an abstraction has one concrete
+consumer, documented commands disagree with entrypoints, or smoke tests create
+an unexpected config/output artifact.
 
-## Common Pressures
+## Example: One Adapter Lifecycle
 
-| Pressure | Shape the plan around |
-|---|---|
-| "Production quality" | Validation, seed, checkpoint, and smoke behavior in current files |
-| "Future datasets/models" | Current concrete domains; extract after the second implementation |
-| "Modular best practices" | One file per substantial domain, not per class or helper |
-| One journey across many systems | Eligibility boundaries, then the smallest independent goal |
+`pinned dataset -> train.py -> saved adapter -> evaluate.py -> demo.py`
+
+These local entrypoints remain one plan when they share one config and saved
+adapter lifecycle. Keep data loading, training, and held-out evaluation; Delete
+dormant pipeline, preflight, audit, sandbox, benchmark, report, and remote
+orchestration; Add the demo; Budget three entrypoints, one config root, and zero
+orchestration layers.
 
 ## Red Flags
 
-- `utils`, registries, factories, or base classes without a current consumer;
-- neighboring flow stages scattered across tiny files;
-- tests mirroring helpers instead of grouping behavior;
-- generated outputs or exhaustive edge cases dominating the plan.
-
-When these appear, rewrite through the plan contract rather than explaining the
-extra complexity.
+| Pressure or shortcut | Required response |
+|---|---|
+| Preserve proven layers in `legacy/`, wrappers, or a parallel path | Keep current consumers; put dormant layers in Delete |
+| Approve now; do not ask broad questions | Ask the one structure-changing question, then wait |
+| Production quality needs more layers | Add behavior and checks inside planned files |
+| Tests pass, so cleanup can wait | Check the target tree, Delete items, absences, and artifacts before completion |
+| Audit requires a new spec after a small change | Record a Plan Delta in the same artifact |
